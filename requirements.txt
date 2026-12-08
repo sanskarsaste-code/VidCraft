@@ -1,0 +1,49 @@
+vidcraft>=0.1.0
+
+# Core dependencies
+numpy>=1.24.0
+pillow>=10.0.0
+pydantic>=2.5.0
+pyyaml>=6.0
+tqdm>=4.66.0
+click>=8.1.0
+
+# Audio
+piper-tts>=1.2.0
+kokoro>=0.9.0
+# bark is optional - install from suno-ai/bark if needed
+
+# Video processing
+opencv-python-headless>=4.8.0
+ffmpeg-python>=0.2.0
+moviepy>=1.0.3
+
+# Image generation (optional - for FLUX/AnimateDiff)
+# torch>=2.1.0
+# torchvision>=0.16.0
+# diffusers>=0.25.0
+# transformers>=4.36.0
+# accelerate>=0.25.0
+# xformers>=0.0.24
+
+# Stickman animation (local)
+# kaomei-stickman-video-director - clone from github
+
+# Synctoon (local)
+# synctoon - clone from github
+
+# Utilities
+rich>=13.7.0
+loguru>=0.7.0
+requests>=2.31.0
+aiohttp>=3.9.0
+aiofiles>=23.2.0
+
+# Testing
+pytest>=7.4.0
+pytest-asyncio>=0.21.0
+pytest-cov>=4.1.0
+
+# Type checking
+mypy>=1.7.0
+types-requests>=2.31.0
