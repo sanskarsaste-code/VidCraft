@@ -1,0 +1,30 @@
+{
+  "channel_id": "my_gaming_channel",
+  "base_dir": "C:\\Users\\sansk\\vidcraft\\vidcraft_config\\output",
+  "assets_dir": "C:\\Users\\sansk\\vidcraft\\vidcraft_config\\assets",
+  "default_style": "stickman_minimal",
+  "default_tts": "piper_male",
+  "default_format": "youtube_long",
+  "characters": {
+    "alex": {
+      "name": "Alex",
+      "role": "protagonist",
+      "voice_profile": "en_US-lessac-medium"
+    },
+    "sam": {
+      "name": "Sam",
+      "role": "co_protagonist",
+      "voice_profile": "en_US-lessac-medium"
+    },
+    "jordan": {
+      "name": "Jordan",
+      "role": "mentor",
+      "voice_profile": "en_US-lessac-medium"
+    },
+    "casey": {
+      "name": "Casey",
+      "role": "rival",
+      "voice_profile": "en_US-lessac-medium"
+    }
+  }
+}

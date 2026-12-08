@@ -7,21 +7,32 @@ __version__ = "0.1.0"
 __author__ = "VidCraft Team"
 __description__ = "Free AI storytelling video generator for gaming and creator content"
 
-from .config import Config, load_config, save_config
+from .config import (
+    CHARACTERS, ANIMATION_STYLES, TTS_ENGINES, CAPTION_STYLES,
+    SCRIPT_TEMPLATES, LONG_FORM, SHORTS, TIKTOK,
+    VideoSpec, Character
+)
 from .script_templates import get_template, list_templates, TEMPLATES
-from .characters import Character, init_default_characters, get_character
+from .characters import Character as CharacterClass, init_default_characters, get_character
 from .animation import AnimationStyle, get_style_config, get_engine
 from .audio import TTSEngine, TTSConfig, get_tts_engine
 from .compose import VideoFormat, ComposeJob, VideoComposer, create_job
 
 __all__ = [
-    "Config",
-    "load_config",
-    "save_config",
+    "CHARACTERS",
+    "ANIMATION_STYLES",
+    "TTS_ENGINES",
+    "CAPTION_STYLES",
+    "SCRIPT_TEMPLATES",
+    "LONG_FORM",
+    "SHORTS",
+    "TIKTOK",
+    "VideoSpec",
+    "Character",
     "get_template",
     "list_templates",
     "TEMPLATES",
-    "Character",
+    "CharacterClass",
     "init_default_characters",
     "get_character",
     "AnimationStyle",
@@ -43,7 +54,7 @@ def create_video(
     animation_style: AnimationStyle,
     channel_id: str = "default",
     output_formats: list = None,
-    tts_engine: TTSEngine = TTSEngine.EDGE_TTS,
+    tts_engine: TTSEngine = TTSEngine.PIPER,
     voice_id: str = "male_narrator_deep",
     progress_callback: callable = None,
 ) -> list:

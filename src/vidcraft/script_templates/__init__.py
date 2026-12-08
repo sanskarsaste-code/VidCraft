@@ -3,7 +3,7 @@ Script Templates Package
 Viral storytelling templates for gaming/creator content
 """
 
-from .base import BaseTemplate, ScriptSegment, Location, Emotion
+from .base import BaseTemplate, ScriptSegment
 from .road_to_subs import RoadToSubsTemplate
 from .quit_job import QuitJobTemplate
 from .how_i_grew import HowIGrewTemplate
@@ -52,8 +52,6 @@ def list_templates() -> dict:
 __all__ = [
     "BaseTemplate",
     "ScriptSegment", 
-    "Location",
-    "Emotion",
     "TEMPLATES",
     "get_template",
     "list_templates",

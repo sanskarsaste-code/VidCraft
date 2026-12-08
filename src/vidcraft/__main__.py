@@ -16,8 +16,9 @@ from .config import (
 from .script_templates import get_template, list_templates
 from .compose import (
     VideoFormat, create_job, VideoComposer,
-    AnimationStyle, TTSEngine
+    AnimationStyle
 )
+from .audio import TTSEngine
 
 console = Console()
 
@@ -42,7 +43,7 @@ def cli():
 @click.option("--format", "-f", "formats", multiple=True,
               default=["youtube_long"],
               type=click.Choice([f.value for f in VideoFormat]),
-              help="Output format(s)")
+              help="Output format(s) (can specify multiple)")
 @click.option("--channel", "-c", default="default", help="Channel ID")
 @click.option("--tts", "-t", default="piper_male",
               type=click.Choice(list(TTS_ENGINES.keys())),
@@ -60,7 +61,15 @@ def create(topic, template, style, formats, channel, tts, work_dir, dry_run):
         return
     
     output_formats = [VideoFormat(f) for f in formats]
-    tts_engine = TTSEngine(tts)
+    
+    # Map config TTS keys to TTSEngine enum
+    tts_map = {
+        "piper_male": TTSEngine.PIPER,
+        "piper_male_fast": TTSEngine.PIPER,
+        "bark_expressive": TTSEngine.BARK,
+        "kokoro_clean": TTSEngine.KOKORO if hasattr(TTSEngine, "KOKORO") else TTSEngine.PIPER,
+    }
+    tts_engine = tts_map.get(tts, TTSEngine.PIPER)
     
     console.print(Panel.fit(
         f"[bold]Creating Video[/bold]\n"
@@ -235,13 +244,35 @@ def preview(template, topic):
 @click.option("--channel", "-c", default="default", help="Channel ID")
 def init(channel):
     """Initialize a new VidCraft project."""
-    from .config import Config
+    import json
+    from pathlib import Path
     
-    config = Config.create_default()
-    console.print(f"[green]✅ Created config at {config._config_path}[/green]")
-    console.print(f"[green]✅ Working directory: {config.base_dir}[/green]")
+    config_dir = Path.cwd() / "vidcraft_config"
+    config_dir.mkdir(exist_ok=True)
+    
+    config = {
+        "channel_id": channel,
+        "base_dir": str(config_dir / "output"),
+        "assets_dir": str(config_dir / "assets"),
+        "default_style": "stickman_minimal",
+        "default_tts": "piper_male",
+        "default_format": "youtube_long",
+        "characters": {
+            "alex": {"name": "Alex", "role": "protagonist", "voice_profile": "en_US-lessac-medium"},
+            "sam": {"name": "Sam", "role": "co_protagonist", "voice_profile": "en_US-lessac-medium"},
+            "jordan": {"name": "Jordan", "role": "mentor", "voice_profile": "en_US-lessac-medium"},
+            "casey": {"name": "Casey", "role": "rival", "voice_profile": "en_US-lessac-medium"},
+        }
+    }
+    
+    config_path = config_dir / "config.json"
+    with open(config_path, "w") as f:
+        json.dump(config, indent=2, fp=f)
+    
+    console.print(f"[green]✅ Created config at {config_path}[/green]")
+    console.print(f"[green]✅ Working directory: {config['base_dir']}[/green]")
     console.print("\nNext steps:")
-    console.print("  1. Edit vidcraft_config.json for your channel")
+    console.print("  1. Edit vidcraft_config/config.json for your channel")
     console.print("  2. Run: vidcraft create 'your topic' road_to_subs")
     console.print("  3. Or open the Colab notebook for GPU rendering")
 

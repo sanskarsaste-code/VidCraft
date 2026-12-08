@@ -1,0 +1,2 @@
+[console_scripts]
+vidcraft = vidcraft.__main__:main
