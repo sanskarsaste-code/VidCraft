@@ -4,6 +4,7 @@ Road to X Subscribers Template
 """
 
 from .base import BaseTemplate, ScriptSegment
+from typing import List
 
 
 class RoadToSubsTemplate(BaseTemplate):
