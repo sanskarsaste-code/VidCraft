@@ -107,6 +107,7 @@ jobs:
           VIDCRAFT_TAGS: ${{ github.event.inputs.custom_tags }}
         run: |
           mkdir -p output
+          echo "Starting generation for topic: $VIDCRAFT_TOPIC"
           python .github/scripts/generate_cli.py
         working-directory: ${{ github.workspace }}
 
