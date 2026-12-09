@@ -466,16 +466,16 @@ class StickmanVideoDirectorEngine(AnimationEngine):
     def _create_placeholder(self, output_path: Path, segment: AnimationSegment) -> None:
         """Create a simple placeholder video using ffmpeg when manim fails."""
         import subprocess
+        # Simple color video without text overlay (no font dependency)
         cmd = [
             "ffmpeg", "-y", "-f", "lavfi", "-i",
-            f"color=c=0x1E1E2E:size={self.style_config.resolution[0]}x{self.style_config.resolution[1]}:duration={segment.duration_sec}",
-            "-vf", f"drawtext=text='Stickman: {segment.id}':fontcolor=white:fontsize=48:x=(w-text_w)/2:y=(h-text_h)/2",
-            "-c:v", "libx264", "-pix_fmt", "yuv420p", str(output_path)
+            f"color=c=0x1E1E2E:size={self.style_config.resolution[0]}x{self.style_config.resolution[1]}:duration={segment.duration_sec}:rate={self.style_config.fps}",
+            "-c:v", "libx264", "-pix_fmt", "yuv420p", "-t", str(segment.duration_sec), str(output_path)
         ]
         result = subprocess.run(cmd, capture_output=True)
         if result.returncode != 0:
             print(f"FFmpeg placeholder failed: {result.stderr.decode()}")
-            # Fallback: create minimal valid MP4
+            # Ultra-minimal fallback
             fallback_cmd = [
                 "ffmpeg", "-y", "-f", "lavfi", "-i",
                 f"color=c=black:size={self.style_config.resolution[0]}x{self.style_config.resolution[1]}:duration={segment.duration_sec}",
@@ -638,13 +638,23 @@ class SynctoonEngine(AnimationEngine):
         return output_path
     
     def _create_placeholder(self, output_path: Path, segment: AnimationSegment) -> None:
+        import subprocess
         cmd = [
             "ffmpeg", "-y", "-f", "lavfi", "-i",
-            f"color=c=0x1E1E2E:size={self.style_config.resolution[0]}x{self.style_config.resolution[1]}:duration={segment.duration_sec}",
-            "-vf", f"drawtext=text='Synctoon: {segment.id}':fontcolor=white:fontsize=48:x=(w-text_w)/2:y=(h-text_h)/2",
-            "-c:v", "libx264", "-pix_fmt", "yuv420p", str(output_path)
+            f"color=c=0x1E1E2E:size={self.style_config.resolution[0]}x{self.style_config.resolution[1]}:duration={segment.duration_sec}:rate={self.style_config.fps}",
+            "-c:v", "libx264", "-pix_fmt", "yuv420p", "-t", str(segment.duration_sec), str(output_path)
         ]
-        subprocess.run(cmd, capture_output=True)
+        result = subprocess.run(cmd, capture_output=True)
+        if result.returncode != 0:
+            print(f"FFmpeg placeholder failed: {result.stderr.decode()}")
+            fallback_cmd = [
+                "ffmpeg", "-y", "-f", "lavfi", "-i",
+                f"color=c=black:size={self.style_config.resolution[0]}x{self.style_config.resolution[1]}:duration={segment.duration_sec}",
+                "-c:v", "libx264", "-pix_fmt", "yuv420p", "-t", str(segment.duration_sec), str(output_path)
+            ]
+            subprocess.run(fallback_cmd, check=True, capture_output=True)
+        if not output_path.exists():
+            raise RuntimeError(f"Failed to create placeholder video at {output_path}")
 
 
 class ComfyUIEngine(AnimationEngine):
@@ -689,13 +699,23 @@ class ComfyUIEngine(AnimationEngine):
         }
     
     def _create_placeholder(self, output_path: Path, segment: AnimationSegment) -> None:
+        import subprocess
         cmd = [
             "ffmpeg", "-y", "-f", "lavfi", "-i",
-            f"color=c=0x1E1E2E:size={self.style_config.resolution[0]}x{self.style_config.resolution[1]}:duration={segment.duration_sec}",
-            "-vf", f"drawtext=text='ComfyUI: {segment.id}':fontcolor=white:fontsize=48:x=(w-text_w)/2:y=(h-text_h)/2",
-            "-c:v", "libx264", "-pix_fmt", "yuv420p", str(output_path)
+            f"color=c=0x1E1E2E:size={self.style_config.resolution[0]}x{self.style_config.resolution[1]}:duration={segment.duration_sec}:rate={self.style_config.fps}",
+            "-c:v", "libx264", "-pix_fmt", "yuv420p", "-t", str(segment.duration_sec), str(output_path)
         ]
-        subprocess.run(cmd, capture_output=True)
+        result = subprocess.run(cmd, capture_output=True)
+        if result.returncode != 0:
+            print(f"FFmpeg placeholder failed: {result.stderr.decode()}")
+            fallback_cmd = [
+                "ffmpeg", "-y", "-f", "lavfi", "-i",
+                f"color=c=black:size={self.style_config.resolution[0]}x{self.style_config.resolution[1]}:duration={segment.duration_sec}",
+                "-c:v", "libx264", "-pix_fmt", "yuv420p", "-t", str(segment.duration_sec), str(output_path)
+            ]
+            subprocess.run(fallback_cmd, check=True, capture_output=True)
+        if not output_path.exists():
+            raise RuntimeError(f"Failed to create placeholder video at {output_path}")
 
 
 class AnimateDiffEngine(AnimationEngine):
@@ -722,13 +742,23 @@ class AnimateDiffEngine(AnimationEngine):
         return output_path
     
     def _create_placeholder(self, output_path: Path, segment: AnimationSegment) -> None:
+        import subprocess
         cmd = [
             "ffmpeg", "-y", "-f", "lavfi", "-i",
-            f"color=c=0x1E1E2E:size={self.style_config.resolution[0]}x{self.style_config.resolution[1]}:duration={segment.duration_sec}",
-            "-vf", f"drawtext=text='AnimateDiff: {segment.id}':fontcolor=white:fontsize=48:x=(w-text_w)/2:y=(h-text_h)/2",
-            "-c:v", "libx264", "-pix_fmt", "yuv420p", str(output_path)
+            f"color=c=0x1E1E2E:size={self.style_config.resolution[0]}x{self.style_config.resolution[1]}:duration={segment.duration_sec}:rate={self.style_config.fps}",
+            "-c:v", "libx264", "-pix_fmt", "yuv420p", "-t", str(segment.duration_sec), str(output_path)
         ]
-        subprocess.run(cmd, capture_output=True)
+        result = subprocess.run(cmd, capture_output=True)
+        if result.returncode != 0:
+            print(f"FFmpeg placeholder failed: {result.stderr.decode()}")
+            fallback_cmd = [
+                "ffmpeg", "-y", "-f", "lavfi", "-i",
+                f"color=c=black:size={self.style_config.resolution[0]}x{self.style_config.resolution[1]}:duration={segment.duration_sec}",
+                "-c:v", "libx264", "-pix_fmt", "yuv420p", "-t", str(segment.duration_sec), str(output_path)
+            ]
+            subprocess.run(fallback_cmd, check=True, capture_output=True)
+        if not output_path.exists():
+            raise RuntimeError(f"Failed to create placeholder video at {output_path}")
 
 
 class ManimEngine(AnimationEngine):
@@ -754,13 +784,23 @@ class ManimEngine(AnimationEngine):
         return output_path
     
     def _create_placeholder(self, output_path: Path, segment: AnimationSegment) -> None:
+        import subprocess
         cmd = [
             "ffmpeg", "-y", "-f", "lavfi", "-i",
-            f"color=c=0x1E1E2E:size={self.style_config.resolution[0]}x{self.style_config.resolution[1]}:duration={segment.duration_sec}",
-            "-vf", f"drawtext=text='Manim: {segment.id}':fontcolor=white:fontsize=48:x=(w-text_w)/2:y=(h-text_h)/2",
-            "-c:v", "libx264", "-pix_fmt", "yuv420p", str(output_path)
+            f"color=c=0x1E1E2E:size={self.style_config.resolution[0]}x{self.style_config.resolution[1]}:duration={segment.duration_sec}:rate={self.style_config.fps}",
+            "-c:v", "libx264", "-pix_fmt", "yuv420p", "-t", str(segment.duration_sec), str(output_path)
         ]
-        subprocess.run(cmd, capture_output=True)
+        result = subprocess.run(cmd, capture_output=True)
+        if result.returncode != 0:
+            print(f"FFmpeg placeholder failed: {result.stderr.decode()}")
+            fallback_cmd = [
+                "ffmpeg", "-y", "-f", "lavfi", "-i",
+                f"color=c=black:size={self.style_config.resolution[0]}x{self.style_config.resolution[1]}:duration={segment.duration_sec}",
+                "-c:v", "libx264", "-pix_fmt", "yuv420p", "-t", str(segment.duration_sec), str(output_path)
+            ]
+            subprocess.run(fallback_cmd, check=True, capture_output=True)
+        if not output_path.exists():
+            raise RuntimeError(f"Failed to create placeholder video at {output_path}")
 
 
 class Live2DEngine(AnimationEngine):
@@ -779,13 +819,23 @@ class Live2DEngine(AnimationEngine):
         return output_path
     
     def _create_placeholder(self, output_path: Path, segment: AnimationSegment) -> None:
+        import subprocess
         cmd = [
             "ffmpeg", "-y", "-f", "lavfi", "-i",
-            f"color=c=0x1E1E2E:size={self.style_config.resolution[0]}x{self.style_config.resolution[1]}:duration={segment.duration_sec}",
-            "-vf", f"drawtext=text='Live2D: {segment.id}':fontcolor=white:fontsize=48:x=(w-text_w)/2:y=(h-text_h)/2",
-            "-c:v", "libx264", "-pix_fmt", "yuv420p", str(output_path)
+            f"color=c=0x1E1E2E:size={self.style_config.resolution[0]}x{self.style_config.resolution[1]}:duration={segment.duration_sec}:rate={self.style_config.fps}",
+            "-c:v", "libx264", "-pix_fmt", "yuv420p", "-t", str(segment.duration_sec), str(output_path)
         ]
-        subprocess.run(cmd, capture_output=True)
+        result = subprocess.run(cmd, capture_output=True)
+        if result.returncode != 0:
+            print(f"FFmpeg placeholder failed: {result.stderr.decode()}")
+            fallback_cmd = [
+                "ffmpeg", "-y", "-f", "lavfi", "-i",
+                f"color=c=black:size={self.style_config.resolution[0]}x{self.style_config.resolution[1]}:duration={segment.duration_sec}",
+                "-c:v", "libx264", "-pix_fmt", "yuv420p", "-t", str(segment.duration_sec), str(output_path)
+            ]
+            subprocess.run(fallback_cmd, check=True, capture_output=True)
+        if not output_path.exists():
+            raise RuntimeError(f"Failed to create placeholder video at {output_path}")
 
 
 # Engine registry
