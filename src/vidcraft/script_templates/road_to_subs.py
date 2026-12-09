@@ -3,8 +3,8 @@ Road to X Subscribers Template
 "Day 1: 0 subs. Day 100: 100k." - Documentary style journey
 """
 
+from typing import List, Dict, Optional
 from .base import BaseTemplate, ScriptSegment
-from typing import List
 
 
 class RoadToSubsTemplate(BaseTemplate):
