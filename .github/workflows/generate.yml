@@ -86,13 +86,13 @@ jobs:
         run: |
           pip install --upgrade pip -q
           pip install -e . -q
-          pip install piper-tts kokoro-onnx -q 2>/dev/null || true
+          pip install piper-tts kokoro-onnx -q
 
-      - name: Install stickman-video-director
-        run: pip install git+https://github.com/kaomei/stickman-video-director.git -q 2>/dev/null || true
-
-      - name: Install synctoon
-        run: pip install git+https://github.com/Automate-Animation/synctoon.git -q 2>/dev/null || true
+      - name: Install animation engines
+        run: |
+          pip install manim opencv-python numpy -q
+          pip install git+https://github.com/kaomei/stickman-video-director.git -q 2>/dev/null || echo "stickman-video-director install failed, continuing..."
+          pip install git+https://github.com/Automate-Animation/synctoon.git -q 2>/dev/null || echo "synctoon install failed, continuing..."
 
       - name: Run VidCraft generation
         env:

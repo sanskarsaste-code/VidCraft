@@ -95,6 +95,7 @@ def main():
         channel_id=channel_id,
         output_formats=output_formats,
         tts_engine=tts_enum,
+        voice_id="male_narrator_deep",
         work_dir=output_dir,
         custom_title=custom_title or None,
         custom_description=custom_desc or None,
