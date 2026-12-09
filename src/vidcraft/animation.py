@@ -599,16 +599,6 @@ class StickmanScene(Scene):
         
         stickman.add_updater(breathe)
 '''
-    
-    def _create_placeholder(self, output_path: Path, segment: AnimationSegment) -> None:
-        """Create a placeholder video using ffmpeg."""
-        cmd = [
-            "ffmpeg", "-y", "-f", "lavfi", "-i",
-            f"color=c=0x1E1E2E:size={self.style_config.resolution[0]}x{self.style_config.resolution[1]}:duration={segment.duration_sec}",
-            "-vf", f"drawtext=text='{segment.id}':fontcolor=white:fontsize=48:x=(w-text_w)/2:y=(h-text_h)/2",
-            "-c:v", "libx264", "-pix_fmt", "yuv420p", str(output_path)
-        ]
-        subprocess.run(cmd, capture_output=True)
 
 
 class SynctoonEngine(AnimationEngine):
