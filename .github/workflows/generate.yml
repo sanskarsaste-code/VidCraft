@@ -82,6 +82,11 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg
 
+      - name: Install system dependencies for animation
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libcairo2-dev libpango1.0-dev libffi-dev pkg-config
+
       - name: Install dependencies
         run: |
           pip install --upgrade pip -q
@@ -90,8 +95,11 @@ jobs:
 
       - name: Install animation engines
         run: |
-          pip install manim opencv-python numpy -q
+          # manim is only needed for manim_edu style; install with system deps, don't fail build
+          pip install manim opencv-python numpy -q 2>/dev/null || echo "manim install failed, continuing (only needed for manim_edu style)..."
+          # stickman-video-director for stickman styles
           pip install git+https://github.com/kaomei/stickman-video-director.git -q 2>/dev/null || echo "stickman-video-director install failed, continuing..."
+          # synctoon for synctoon_default style
           pip install git+https://github.com/Automate-Animation/synctoon.git -q 2>/dev/null || echo "synctoon install failed, continuing..."
 
       - name: Run VidCraft generation
