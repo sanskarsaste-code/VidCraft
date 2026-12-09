@@ -462,7 +462,18 @@ class StickmanVideoDirectorEngine(AnimationEngine):
             self._create_placeholder(output_path, segment)
         
         return output_path
-    
+
+    def _create_placeholder(self, output_path: Path, segment: AnimationSegment) -> None:
+        """Create a simple placeholder video using ffmpeg when manim fails."""
+        import subprocess
+        cmd = [
+            "ffmpeg", "-y", "-f", "lavfi", "-i",
+            f"color=c=0x1E1E2E:size={self.style_config.resolution[0]}x{self.style_config.resolution[1]}:duration={segment.duration_sec}",
+            "-vf", f"drawtext=text='Stickman: {segment.id}':fontcolor=white:fontsize=48:x=(w-text_w)/2:y=(h-text_h)/2",
+            "-c:v", "libx264", "-pix_fmt", "yuv420p", str(output_path)
+        ]
+        subprocess.run(cmd, capture_output=True)
+
     def _generate_manim_scene(self, segment: AnimationSegment, character_data: Dict) -> str:
         """Generate manim scene code for stickman animation."""
         params = self.style_config.params
