@@ -3,6 +3,8 @@ VidCraft - AI Storytelling Video Generator
 Free, open-source tool for creating viral gaming/creator story videos
 """
 
+from pathlib import Path
+
 __version__ = "0.1.0"
 __author__ = "VidCraft Team"
 __description__ = "Free AI storytelling video generator for gaming and creator content"

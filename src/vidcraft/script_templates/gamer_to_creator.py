@@ -3,6 +3,7 @@ Gamer to Creator Template
 "My setup: a PS4 and a dream" - Aspirational journey format
 """
 
+from typing import List, Dict, Optional
 from .base import BaseTemplate, ScriptSegment
 
 

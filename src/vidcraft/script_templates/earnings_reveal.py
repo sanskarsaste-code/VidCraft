@@ -3,6 +3,7 @@ Earnings Reveal Template
 "AdSense + sponsors + merch = ?" - Transparency niche
 """
 
+from typing import List, Dict, Optional
 from .base import BaseTemplate, ScriptSegment
 
 

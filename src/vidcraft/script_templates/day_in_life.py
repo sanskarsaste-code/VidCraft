@@ -3,6 +3,7 @@ Day in Life Template
 Vertical series format. "5 AM edit. 2 PM record. 11 PM upload."
 """
 
+from typing import List, Dict, Optional
 from .base import BaseTemplate, ScriptSegment
 
 

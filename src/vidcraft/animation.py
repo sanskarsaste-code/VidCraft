@@ -439,14 +439,15 @@ class StickmanVideoDirectorEngine(AnimationEngine):
         scene_code = self._generate_manim_scene(segment, character_data)
         
         # Write scene file
-        scene_file = self.temp_dir / f"{segment.id}_scene.py"
+        scene_filename = f"{segment.id}_scene.py"
+        scene_file = self.temp_dir / scene_filename
         scene_file.write_text(scene_code)
         
-        # Run manim
+        # Run manim - use filename only since we're in cwd
         cmd = [
             "manim", "-qh", "--fps", str(self.style_config.fps),
             "-o", segment.id + ".mp4",
-            str(scene_file), "StickmanScene"
+            scene_filename, "StickmanScene"
         ]
         
         try:

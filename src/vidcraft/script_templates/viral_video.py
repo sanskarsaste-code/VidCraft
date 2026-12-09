@@ -3,6 +3,7 @@ Viral Video Template
 "The video that changed everything" - Short-form friendly
 """
 
+from typing import List, Dict, Optional
 from .base import BaseTemplate, ScriptSegment
 
 

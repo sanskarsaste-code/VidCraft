@@ -3,6 +3,7 @@ How I Grew Template
 "The exact 3 formats that worked" - Educational + story hybrid
 """
 
+from typing import List, Dict, Optional
 from .base import BaseTemplate, ScriptSegment
 
 

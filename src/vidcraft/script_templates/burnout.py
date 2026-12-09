@@ -3,6 +3,7 @@ Burnout Template
 "I posted daily for 400 days and broke" - Relatable vulnerability format
 """
 
+from typing import List, Dict, Optional
 from .base import BaseTemplate, ScriptSegment
 
 

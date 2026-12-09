@@ -3,6 +3,7 @@ Quit My Job Template
 "I quit my $80k job with $2k savings..." - Emotional journey format
 """
 
+from typing import List
 from .base import BaseTemplate, ScriptSegment
 
 
