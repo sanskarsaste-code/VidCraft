@@ -200,8 +200,11 @@ async function checkRunStatus(run) {
     }
 }
 
-// Fetch artifacts from completed run
-async function fetchArtifacts(runId) {
+// Fetch artifacts from completed run (with retry for artifact availability delay)
+async function fetchArtifacts(runId, attempt = 1) {
+    const maxAttempts = 6; // Try up to 6 times (30 seconds total)
+    const delayMs = 5000;  // 5 seconds between attempts
+    
     try {
         const response = await fetch(
             `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/actions/runs/${runId}/artifacts`,
@@ -219,7 +222,12 @@ async function fetchArtifacts(runId) {
         const artifacts = data.artifacts || [];
 
         if (artifacts.length === 0) {
-            log('No artifacts found', 'error');
+            if (attempt < maxAttempts) {
+                log(`Artifacts not ready yet, retrying in ${delayMs/1000}s... (attempt ${attempt}/${maxAttempts})`);
+                await new Promise(r => setTimeout(r, delayMs));
+                return fetchArtifacts(runId, attempt + 1);
+            }
+            log('No artifacts found after retries', 'error');
             return;
         }
 
