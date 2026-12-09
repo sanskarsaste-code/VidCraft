@@ -472,7 +472,19 @@ class StickmanVideoDirectorEngine(AnimationEngine):
             "-vf", f"drawtext=text='Stickman: {segment.id}':fontcolor=white:fontsize=48:x=(w-text_w)/2:y=(h-text_h)/2",
             "-c:v", "libx264", "-pix_fmt", "yuv420p", str(output_path)
         ]
-        subprocess.run(cmd, capture_output=True)
+        result = subprocess.run(cmd, capture_output=True)
+        if result.returncode != 0:
+            print(f"FFmpeg placeholder failed: {result.stderr.decode()}")
+            # Fallback: create minimal valid MP4
+            fallback_cmd = [
+                "ffmpeg", "-y", "-f", "lavfi", "-i",
+                f"color=c=black:size={self.style_config.resolution[0]}x{self.style_config.resolution[1]}:duration={segment.duration_sec}",
+                "-c:v", "libx264", "-pix_fmt", "yuv420p", "-t", str(segment.duration_sec), str(output_path)
+            ]
+            subprocess.run(fallback_cmd, check=True, capture_output=True)
+        # Verify file was created
+        if not output_path.exists():
+            raise RuntimeError(f"Failed to create placeholder video at {output_path}")
 
     def _generate_manim_scene(self, segment: AnimationSegment, character_data: Dict) -> str:
         """Generate manim scene code for stickman animation."""
