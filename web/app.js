@@ -13,10 +13,29 @@ const videoPreview = document.getElementById('video-preview');
 const previewVideo = document.getElementById('preview-video');
 const downloads = document.getElementById('downloads');
 const downloadLinks = document.getElementById('download-links');
+const versionBadge = document.getElementById('version-badge');
 
 let currentRunId = null;
 let pollInterval = null;
 let ghToken = null; // Will be loaded from config or prompt
+
+// Fetch and display version (latest commit SHA)
+async function loadVersion() {
+    try {
+        const resp = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/commits/main`, {
+            headers: { 'Accept': 'application/vnd.github.v3+json' }
+        });
+        if (resp.ok) {
+            const data = await resp.json();
+            const sha = data.sha.substring(0, 7);
+            const date = new Date(data.commit.committer.date).toLocaleDateString();
+            versionBadge.textContent = `v${sha} · ${date}`;
+            versionBadge.style.color = 'var(--muted-foreground)';
+        }
+    } catch (e) {
+        versionBadge.textContent = 'v?';
+    }
+}
 
 // Load token from localStorage
 function loadToken() {
@@ -340,3 +359,4 @@ document.head.appendChild(script);
 
 // Check for saved token on load
 loadToken();
+loadVersion();

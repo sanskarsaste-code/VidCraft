@@ -11,6 +11,7 @@
         <header>
             <h1>🎬 VidCraft</h1>
             <p class="subtitle">AI Storytelling Video Generator — Free, runs on GitHub Actions</p>
+            <p class="version" id="version-badge">Loading...</p>
         </header>
 
         <main>
@@ -68,10 +69,12 @@
                     <div class="form-group">
                         <label for="tts_engine">Narrator Voice</label>
                         <select id="tts_engine">
+                            <option value="edge_male" selected>Edge Male (deep, free, CPU)</option>
+                            <option value="edge_female">Edge Female (warm, free, CPU)</option>
                             <option value="piper_male">Piper Male (deep, fast, CPU)</option>
                             <option value="piper_male_fast">Piper Male Fast (1.15x)</option>
                             <option value="bark_expressive">Bark Expressive (emotional, GPU)</option>
-                            <option value="kokoro_clean">Kokoro Clean (CPU)</option>
+                            <option value="kokoro">Kokoro (CPU, falls back to Piper)</option>
                         </select>
                     </div>
                     <div class="form-group">
