@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VidCraft - AI Video Generator</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎬 VidCraft</h1>
+            <p class="subtitle">AI Storytelling Video Generator — Free, runs on GitHub Actions</p>
+        </header>
+
+        <main>
+            <section class="card config-card">
+                <h2>Video Configuration</h2>
+                
+                <div class="form-group">
+                    <label for="topic">Topic / Game</label>
+                    <input type="text" id="topic" value="Minecraft" placeholder="e.g., Minecraft, Elden Ring, Valorant">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="template">Story Template</label>
+                        <select id="template">
+                            <option value="road_to_subs">Road to Subs (8-10 min)</option>
+                            <option value="how_i_grew">How I Grew (6-8 min)</option>
+                            <option value="burnout">Burnout (5-7 min)</option>
+                            <option value="gamer_to_creator">Gamer to Creator (7-9 min)</option>
+                            <option value="viral_video">Viral Video (3-5 min)</option>
+                            <option value="day_in_life">Day in Life (2-3 min)</option>
+                            <option value="earnings_reveal">Earnings Reveal (3-5 min)</option>
+                            <option value="quit_job">Quit Job (8-10 min)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="style">Animation Style</label>
+                        <select id="style">
+                            <option value="stickman_minimal">Stickman Minimal (fast)</option>
+                            <option value="stickman_pixel">Stickman Pixel (fast)</option>
+                            <option value="stickman_meme">Stickman Meme (fast)</option>
+                            <option value="stickman_caveman">Stickman Caveman (fast)</option>
+                            <option value="stickman_rubber_hose">Stickman Rubber Hose (fast)</option>
+                            <option value="stickman_ghibli">Stickman Ghibli (fast)</option>
+                            <option value="synctoon_default">Synctoon Default (fast)</option>
+                            <option value="manim_edu">Manim Educational (fast)</option>
+                            <option value="anime_cinematic" disabled>Anime Cinematic (needs GPU)</option>
+                            <option value="flux_consistent" disabled>FLUX Consistent (needs GPU)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Output Formats</label>
+                    <div class="checkbox-group">
+                        <label class="checkbox"><input type="checkbox" name="format" value="youtube_long" checked> YouTube Long (16:9, 5-10 min)</label>
+                        <label class="checkbox"><input type="checkbox" name="format" value="youtube_shorts" checked> YouTube Shorts (9:16, 2-3 min)</label>
+                        <label class="checkbox"><input type="checkbox" name="format" value="instagram_reels"> Instagram Reels (9:16, 90s)</label>
+                        <label class="checkbox"><input type="checkbox" name="format" value="tiktok"> TikTok (9:16, 60s)</label>
+                        <label class="checkbox"><input type="checkbox" name="format" value="twitter"> Twitter/X (16:9, 140s)</label>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="tts_engine">Narrator Voice</label>
+                        <select id="tts_engine">
+                            <option value="piper_male">Piper Male (deep, fast, CPU)</option>
+                            <option value="piper_male_fast">Piper Male Fast (1.15x)</option>
+                            <option value="bark_expressive">Bark Expressive (emotional, GPU)</option>
+                            <option value="kokoro_clean">Kokoro Clean (CPU)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="channel_id">Channel ID (folder name)</label>
+                        <input type="text" id="channel_id" value="my_gaming_channel" placeholder="lowercase, no spaces">
+                    </div>
+                </div>
+
+                <details class="accordion">
+                    <summary>Advanced Options</summary>
+                    <div class="accordion-content">
+                        <div class="form-group">
+                            <label for="custom_title">Custom Title</label>
+                            <input type="text" id="custom_title" placeholder="Override auto-generated title">
+                        </div>
+                        <div class="form-group">
+                            <label for="custom_desc">Custom Description</label>
+                            <textarea id="custom_desc" rows="2" placeholder="Override auto-generated description"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="custom_tags">Extra Tags (comma-separated)</label>
+                            <input type="text" id="custom_tags" placeholder="gaming, tutorial, viral">
+                        </div>
+                    </div>
+                </details>
+
+                <button id="generate-btn" class="btn-primary">🚀 Generate Video</button>
+            </section>
+
+            <section class="card status-card" id="status-card" style="display:none;">
+                <h2>Generation Status</h2>
+                
+                <div class="progress-container">
+                    <div class="progress-bar" id="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+                    <div class="progress-text" id="progress-text">Initializing...</div>
+                </div>
+
+                <div class="status-log" id="status-log"></div>
+
+                <div class="video-preview" id="video-preview" style="display:none;">
+                    <h3>Preview</h3>
+                    <video id="preview-video" controls></video>
+                </div>
+
+                <div class="downloads" id="downloads" style="display:none;">
+                    <h3>Downloads</h3>
+                    <div id="download-links"></div>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>VidCraft — Free AI Video Generator — Runs on GitHub Actions (CPU styles only)</p>
+            <p class="note">Note: Only CPU styles work on free GitHub Actions. For anime/FLUX, use Colab or Hugging Face with GPU.</p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

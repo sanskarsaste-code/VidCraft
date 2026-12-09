@@ -57,6 +57,10 @@ def create_video(
     tts_engine: TTSEngine = TTSEngine.PIPER,
     voice_id: str = "male_narrator_deep",
     progress_callback: callable = None,
+    work_dir: Path = Path("output"),
+    custom_title: str = None,
+    custom_description: str = None,
+    custom_tags: list = None,
 ) -> list:
     """One-liner to create a complete video."""
     job = create_job(
@@ -67,6 +71,10 @@ def create_video(
         output_formats=output_formats,
         tts_engine=tts_engine,
         voice_id=voice_id,
+        work_dir=work_dir,
+        custom_title=custom_title,
+        custom_description=custom_description,
+        custom_tags=custom_tags,
     )
     
     composer = VideoComposer(job)

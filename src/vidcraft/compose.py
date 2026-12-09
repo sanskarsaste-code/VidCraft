@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Any, Callable
 from enum import Enum
 from pathlib import Path
+from typing import Optional, List
 import json
 import subprocess
 import shutil
@@ -158,6 +159,11 @@ class ComposeJob:
     total_duration: float = 0.0
     target_duration: float = 0.0
     
+    # Custom metadata (optional overrides)
+    _custom_title: Optional[str] = None
+    _custom_description: Optional[str] = None
+    _custom_tags: Optional[List[str]] = None
+    
     def __post_init__(self):
         # Set default format configs
         for fmt in self.output_formats:
@@ -267,15 +273,28 @@ class VideoComposer:
         template = get_template(self.job.template_id, topic=self.job.topic)
         self.job.template = template
         self.job.script_segments = template.generate_segments()
-        self.job.title = template.generate_title()
+        
+        # Use custom title if provided, otherwise generate from template
+        if self.job._custom_title:
+            self.job.title = self.job._custom_title
+        else:
+            self.job.title = template.generate_title()
         
         # Calculate total duration
         self.job.total_duration = sum(s.duration_sec for s in self.job.script_segments)
         self.job.target_duration = self.job.total_duration
         
-        # Generate description and tags
-        self.job.description = self._generate_description()
-        self.job.tags = self._generate_tags()
+        # Generate description and tags (use custom if provided)
+        if self.job._custom_description:
+            self.job.description = self.job._custom_description
+        else:
+            self.job.description = self._generate_description()
+            
+        if self.job._custom_tags:
+            self.job.tags = self.job._custom_tags
+        else:
+            self.job.tags = self._generate_tags()
+            
         self.job.thumbnail_prompt = self._generate_thumbnail_prompt()
         
         self.job.save()
@@ -726,6 +745,9 @@ def create_job(
     tts_engine: TTSEngine = TTSEngine.EDGE_TTS,
     voice_id: str = "male_narrator_deep",
     work_dir: Path = Path("output"),
+    custom_title: str = None,
+    custom_description: str = None,
+    custom_tags: List[str] = None,
 ) -> ComposeJob:
     """Factory function to create a new compose job."""
     import uuid
@@ -759,6 +781,11 @@ def create_job(
         work_dir=work_dir,
         output_dir=work_dir / "final",
     )
+    
+    # Store custom metadata for later use
+    job._custom_title = custom_title
+    job._custom_description = custom_description
+    job._custom_tags = custom_tags
     
     return job
 

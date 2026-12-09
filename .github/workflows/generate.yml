@@ -1,0 +1,136 @@
+name: Generate VidCraft Video
+
+on:
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: 'Topic / Game'
+        required: true
+        type: string
+      template:
+        description: 'Story template'
+        required: true
+        type: choice
+        options:
+          - road_to_subs
+          - how_i_grew
+          - burnout
+          - gamer_to_creator
+          - viral_video
+          - day_in_life
+          - earnings_reveal
+          - quit_job
+      style:
+        description: 'Animation style (CPU only on free runners)'
+        required: true
+        type: choice
+        options:
+          - stickman_minimal
+          - stickman_pixel
+          - stickman_meme
+          - stickman_caveman
+          - stickman_rubber_hose
+          - stickman_ghibli
+          - synctoon_default
+          - manim_edu
+      formats:
+        description: 'Comma-separated output formats'
+        required: true
+        type: string
+        default: 'youtube_long,youtube_shorts'
+      tts_engine:
+        description: 'TTS engine'
+        required: true
+        type: choice
+        options:
+          - piper_male
+          - piper_male_fast
+          - kokoro_clean
+      channel_id:
+        description: 'Channel ID'
+        required: true
+        type: string
+      custom_title:
+        description: 'Custom title (optional)'
+        required: false
+        type: string
+      custom_desc:
+        description: 'Custom description (optional)'
+        required: false
+        type: string
+      custom_tags:
+        description: 'Extra tags (optional, comma-separated)'
+        required: false
+        type: string
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+
+      - name: Install ffmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip -q
+          pip install -e . -q
+          pip install piper-tts kokoro-onnx -q 2>/dev/null || true
+
+      - name: Install stickman-video-director
+        run: pip install git+https://github.com/kaomei/stickman-video-director.git -q 2>/dev/null || true
+
+      - name: Install synctoon
+        run: pip install git+https://github.com/Automate-Animation/synctoon.git -q 2>/dev/null || true
+
+      - name: Run VidCraft generation
+        env:
+          VIDCRAFT_TOPIC: ${{ github.event.inputs.topic }}
+          VIDCRAFT_TEMPLATE: ${{ github.event.inputs.template }}
+          VIDCRAFT_STYLE: ${{ github.event.inputs.style }}
+          VIDCRAFT_FORMATS: ${{ github.event.inputs.formats }}
+          VIDCRAFT_TTS: ${{ github.event.inputs.tts_engine }}
+          VIDCRAFT_CHANNEL: ${{ github.event.inputs.channel_id }}
+          VIDCRAFT_TITLE: ${{ github.event.inputs.custom_title }}
+          VIDCRAFT_DESC: ${{ github.event.inputs.custom_desc }}
+          VIDCRAFT_TAGS: ${{ github.event.inputs.custom_tags }}
+        run: |
+          mkdir -p output
+          python .github/scripts/generate_cli.py
+        working-directory: ${{ github.workspace }}
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: vidcraft-output-${{ github.run_number }}
+          path: output/
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Summary
+        if: always()
+        env:
+          IN_TOPIC: ${{ github.event.inputs.topic }}
+          IN_TEMPLATE: ${{ github.event.inputs.template }}
+          IN_STYLE: ${{ github.event.inputs.style }}
+        run: |
+          echo "## VidCraft Generation ${{ job.status }}" >> $GITHUB_STEP_SUMMARY
+          echo "- Topic: $IN_TOPIC" >> $GITHUB_STEP_SUMMARY
+          echo "- Template: $IN_TEMPLATE" >> $GITHUB_STEP_SUMMARY
+          echo "- Style: $IN_STYLE" >> $GITHUB_STEP_SUMMARY
+          echo "- Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" >> $GITHUB_STEP_SUMMARY
+          if [ -d output ]; then
+            echo "### Output files" >> $GITHUB_STEP_SUMMARY
+            ls -la output/ >> $GITHUB_STEP_SUMMARY
+          fi
