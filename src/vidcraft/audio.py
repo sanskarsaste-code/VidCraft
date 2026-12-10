@@ -376,9 +376,12 @@ class EdgeTTSEngine(TTSEngineBase):
         </speak>
         '''
         
+        # edge-tts always outputs MP3 — save to temp mp3 then convert to WAV 48k
+        tmp_mp3 = output_path.with_suffix(".tmp.mp3")
+
         async def _synthesize():
-            communicate = edge_tts.Communicate(ssml, voice)
-            await communicate.save(str(output_path))
+            communicate = edge_tts.Communicate(text, voice, rate=f"{int((self.config.speed - 1.0) * 100):+d}%")
+            await communicate.save(str(tmp_mp3))
         
         # Jupyter/Colab has a running event loop - use nest_asyncio if available
         try:
@@ -388,12 +391,23 @@ class EdgeTTSEngine(TTSEngineBase):
         except RuntimeError:
             # Fallback: run in new thread with fresh loop
             import threading
-            result = {}
-            def _run():
-                result['path'] = asyncio.run(_synthesize())
-            t = threading.Thread(target=_run)
+            t = threading.Thread(target=lambda: asyncio.run(_synthesize()))
             t.start()
             t.join()
+
+        if not tmp_mp3.exists() or tmp_mp3.stat().st_size == 0:
+            raise RuntimeError(f"EdgeTTS produced no audio for: {text[:50]}...")
+
+        # Convert MP3 -> WAV 48k mono (consistent format for concat/mix)
+        conv = subprocess.run(
+            ["ffmpeg", "-y", "-i", str(tmp_mp3),
+             "-ar", "48000", "-ac", "1", "-c:a", "pcm_s16le",
+             str(output_path)],
+            capture_output=True, text=True
+        )
+        tmp_mp3.unlink(missing_ok=True)
+        if conv.returncode != 0:
+            raise RuntimeError(f"EdgeTTS WAV conversion failed: {conv.stderr}")
         return output_path
 
 
@@ -533,50 +547,60 @@ def mix_audio_segments(
     return output_path
 
 
-def normalize_audio(input_path: Path, output_path: Path, target_lufs: float = -14.0) -> Path:
-    """Normalize audio to target LUFS (YouTube standard -14 LUFS)."""
-    cmd = [
-        "ffmpeg", "-y", "-i", str(input_path),
-        "-af", f"loudnorm=I={target_lufs}:TP=-1.5:LRA=11:print_format=json",
-        "-ar", "48000", "-sample_fmt", "s24", str(output_path)
-    ]
-    subprocess.run(cmd, check=True, capture_output=True)
-    return output_path
-
-
-def generate_silence(duration: float, output_path: Path, sample_rate: int = 48000) -> Path:
-    """Generate silence audio file."""
-    cmd = [
-        "ffmpeg", "-y", "-f", "lavfi", "-i",
-        f"anullsrc=r={sample_rate}:cl=stereo",
-        "-t", str(duration), "-c:a", "pcm_s24le", str(output_path)
-    ]
-    subprocess.run(cmd, check=True, capture_output=True)
-    return output_path
-
-
-def get_audio_duration(audio_path: Path) -> float:
-    """Get audio duration in seconds."""
-    import ffmpeg
-    probe = ffmpeg.probe(str(audio_path))
-    return float(probe["format"]["duration"])
-
-
 def concatenate_audio(audio_paths: List[Path], output_path: Path) -> Path:
-    """Concatenate multiple audio files."""
-    # Create concat file
+    """Concatenate multiple audio files — re-encode to consistent WAV 48k mono."""
+    valid = [p for p in audio_paths if p.exists() and p.stat().st_size > 0]
+    if not valid:
+        raise RuntimeError("No valid audio segments to concatenate")
+    
     concat_file = output_path.parent / "concat_list.txt"
     with open(concat_file, "w") as f:
-        for p in audio_paths:
+        for p in valid:
             f.write(f"file '{p.absolute()}'\n")
     
     cmd = [
         "ffmpeg", "-y", "-f", "concat", "-safe", "0",
-        "-i", str(concat_file), "-c", "copy", str(output_path)
+        "-i", str(concat_file),
+        "-ar", "48000", "-ac", "1", "-c:a", "pcm_s16le",
+        str(output_path)
     ]
-    subprocess.run(cmd, check=True, capture_output=True)
-    concat_file.unlink()
+    result = subprocess.run(cmd, capture_output=True, text=True)
+    concat_file.unlink(missing_ok=True)
+    if result.returncode != 0:
+        raise RuntimeError(f"Audio concatenation failed: {result.stderr}")
     return output_path
+
+
+def normalize_audio(input_path: Path, output_path: Path, target_lufs: float = -14.0) -> Path:
+    """Normalize audio to target LUFS (YouTube standard -14 LUFS)."""
+    if not input_path.exists() or input_path.stat().st_size == 0:
+        raise RuntimeError(f"Normalize: input audio missing or empty: {input_path}")
+    
+    cmd = [
+        "ffmpeg", "-y", "-i", str(input_path),
+        "-af", f"loudnorm=I={target_lufs}:TP=-1.5:LRA=11:print_format=json",
+        "-ar", "48000", "-ac", "1", "-c:a", "pcm_s16le",
+        str(output_path)
+    ]
+    result = subprocess.run(cmd, capture_output=True, text=True)
+    if result.returncode != 0:
+        raise RuntimeError(f"Audio normalization failed: {result.stderr}")
+    return output_path
+
+
+def get_audio_duration(audio_path: Path) -> float:
+    """Get audio duration in seconds using ffprobe (no ffmpeg-python needed)."""
+    if not audio_path.exists():
+        return 0.0
+    result = subprocess.run(
+        ["ffprobe", "-v", "error", "-show_entries", "format=duration",
+         "-of", "default=noprint_wrappers=1:nokey=1", str(audio_path)],
+        capture_output=True, text=True
+    )
+    try:
+        return float(result.stdout.strip())
+    except ValueError:
+        return 0.0
 
 
 # SFX generator helpers

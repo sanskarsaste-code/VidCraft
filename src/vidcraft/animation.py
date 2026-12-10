@@ -482,7 +482,7 @@ class StickmanVideoDirectorEngine(AnimationEngine):
                 f"color=c=black:size={self.style_config.resolution[0]}x{self.style_config.resolution[1]}:duration={segment.duration_sec}",
                 "-c:v", "libx264", "-pix_fmt", "yuv420p", "-t", str(segment.duration_sec), str(output_path)
             ]
-            subprocess.run(fallback_cmd, check=True, capture_output=True)
+            subprocess.run(fallback_cmd, capture_output=True)
         # Verify file was created
         if not output_path.exists():
             raise RuntimeError(f"Failed to create placeholder video at {output_path}")
