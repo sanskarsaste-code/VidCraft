@@ -49,7 +49,8 @@ class VideoFormatConfig:
     codec: str = "libx264"
     preset: str = "slow"
     crf: int = 18
-    
+    target_lufs: float = -14.0  # Audio normalization target
+
     # Platform-specific
     title_max_chars: int = 100
     description_max_chars: int = 5000
@@ -417,15 +418,21 @@ class VideoComposer:
         
         # Concatenate audio segments
         full_audio = self.temp_dir / "full_audio.wav"
-        concatenate_audio(audio_paths, full_audio)
+        # Filter valid audio files
+        valid_audio = [p for p in audio_paths if p.exists() and p.stat().st_size > 0]
+        if not valid_audio:
+            raise RuntimeError("No valid audio segments to concatenate")
+        concatenate_audio(valid_audio, full_audio)
         
         # Normalize audio
         normalized_audio = self.temp_dir / "full_audio_normalized.wav"
-        normalize_audio(full_audio, normalized_audio, self.job.format_configs[self.job.output_formats[0]].target_lufs if hasattr(self.job.format_configs[self.job.output_formats[0]], 'target_lufs') else -14.0)
+        first_fmt = self.job.output_formats[0] if self.job.output_formats else VideoFormat.YOUTUBE_LONG
+        target_lufs = self.job.format_configs.get(first_fmt, DEFAULT_FORMAT_CONFIGS[first_fmt]).target_lufs if hasattr(self.job.format_configs.get(first_fmt, DEFAULT_FORMAT_CONFIGS[first_fmt]), 'target_lufs') else -14.0
+        normalize_audio(full_audio, normalized_audio, target_lufs)
         
         # Render for each format
         for fmt in self.job.output_formats:
-            fmt_config = self.job.format_configs[fmt]
+            fmt_config = self.job.format_configs.get(fmt, DEFAULT_FORMAT_CONFIGS[fmt])
             output_path = self.job.output_dir / f"{self.job.job_id}_{fmt.value}.mp4"
             
             self._update_progress(0.85, f"Rendering {fmt.value}...", progress_callback)
@@ -639,18 +646,36 @@ In this video, I break down the exact strategies, mistakes, and systems that too
         shutil.copy2(tts_path, output_path)
     
     def _concatenate_videos(self, video_paths: List[Path], output_path: Path):
-        """Concatenate video segments."""
+        """Concatenate video segments with re-encoding for compatibility."""
+        # Filter existing videos
+        valid_paths = [p for p in video_paths if p.exists() and p.stat().st_size > 0]
+        if not valid_paths:
+            raise RuntimeError("No valid video segments to concatenate")
+        
         concat_file = self.temp_dir / "video_concat.txt"
         with open(concat_file, "w") as f:
-            for p in video_paths:
-                if p.exists():
-                    f.write(f"file '{p.absolute()}'\n")
+            for p in valid_paths:
+                f.write(f"file '{p.absolute()}'\n")
         
+        # Re-encode during concat to handle different codecs/resolutions/fps
+        # Use libx264 with consistent parameters
         cmd = [
             "ffmpeg", "-y", "-f", "concat", "-safe", "0",
-            "-i", str(concat_file), "-c", "copy", str(output_path)
+            "-i", str(concat_file),
+            "-c:v", "libx264",
+            "-preset", "medium",
+            "-crf", "20",
+            "-pix_fmt", "yuv420p",
+            "-r", "30",
+            "-c:a", "aac",
+            "-b:a", "192k",
+            "-ar", "48000",
+            str(output_path)
         ]
-        subprocess.run(cmd, check=True, capture_output=True)
+        result = subprocess.run(cmd, capture_output=True, text=True)
+        if result.returncode != 0:
+            print(f"FFmpeg concat stderr: {result.stderr}")
+            raise RuntimeError(f"Video concatenation failed: {result.stderr}")
         concat_file.unlink()
     
     def _render_format(
