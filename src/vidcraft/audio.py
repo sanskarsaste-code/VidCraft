@@ -22,6 +22,7 @@ class TTSEngine(Enum):
     ELEVENLABS = "elevenlabs"     # ElevenLabs API - paid, best quality
     FISH_AUDIO = "fish_audio"     # Fish Audio - good cloning
     NVIDIA_NEMO = "nvidia_nemo"   # NeMo TTS - local
+    KOKORO = "kokoro"             # Kokoro - fast, local (fallback to Piper)
 
 
 class SFXCategory(Enum):
@@ -379,7 +380,20 @@ class EdgeTTSEngine(TTSEngineBase):
             communicate = edge_tts.Communicate(ssml, voice)
             await communicate.save(str(output_path))
         
-        asyncio.run(_synthesize())
+        # Jupyter/Colab has a running event loop - use nest_asyncio if available
+        try:
+            import nest_asyncio
+            nest_asyncio.apply()
+            asyncio.run(_synthesize())
+        except RuntimeError:
+            # Fallback: run in new thread with fresh loop
+            import threading
+            result = {}
+            def _run():
+                result['path'] = asyncio.run(_synthesize())
+            t = threading.Thread(target=_run)
+            t.start()
+            t.join()
         return output_path
 
 
@@ -456,6 +470,7 @@ TTS_ENGINE_REGISTRY: Dict[TTSEngine, type] = {
     TTSEngine.EDGE_TTS: EdgeTTSEngine,
     TTSEngine.PIPER: PiperEngine,
     TTSEngine.BARK: BarkEngine,
+    TTSEngine.KOKORO: PiperEngine,  # Fallback to Piper for now
 }
 
 
